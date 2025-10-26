@@ -1,0 +1,52 @@
+@startuml Containers
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+' Título del Diagrama
+title Diagrama C4: Contenedores del Sistema "LTI"
+
+' Definición de Personas (Usuarios)
+Person(reclutador, "Reclutador", "Equipo de Talento / RRHH.")
+Person(candidato, "Candidato", "Aspirante a una vacante.")
+Person(manager, "Entrevistador/Manager", "Hiring Manager.")
+
+' Definición de Sistemas Externos
+System_Ext(email_system, "Sistema de Correo Electrónico", "Servidor SMTP.")
+System_Ext(job_board, "Portal de Empleo", "Plataformas externas.")
+
+' Definición del Contorno del Sistema LTI
+System_Boundary(lti_system, "Sistema LTI - Plataforma de Gestión de Procesos de Selección") {
+    
+    Container(app_web, "Aplicación Web (SPA)", "React & Java Spring Boot", "Interfaz del Reclutador y Manager.")
+    Container(portal_candidato, "Portal del Candidato", "React", "Interfaz pública para aplicaciones.")
+    
+    Container(api_gateway, "API Gateway", "Nginx / Balanceador de Carga", "Punto de entrada unificado para todas las peticiones.")
+
+    Container(api_central, "API Central (Backend)", "Java (Spring Boot) - Microservicio", "Expone la funcionalidad de la gestión de procesos.")
+    
+    Container(worker_service, "Procesador de Tareas Asíncronas", "Workers/Mecanismo de Eventos", "Gestiona la lógica asíncrona (ej. envíos masivos, indexación).")
+    
+    ContainerDb(db, "Base de Datos LTI", "PostgreSQL", "Almacena datos transaccionales, perfiles, vacantes y estados.")
+    ContainerDb(storage, "Almacén de Documentos", "Disco Local/S3-Compatible", "Almacena Currículos (CVs) y otros archivos adjuntos.")
+}
+
+' Relaciones
+' Usuarios a Contenedores
+Rel(reclutador, app_web, "Utiliza", "HTTPS")
+Rel(manager, app_web, "Utiliza", "HTTPS")
+Rel(candidato, portal_candidato, "Utiliza", "HTTPS")
+
+' Contenedores internos (Flujo principal)
+Rel(app_web, api_gateway, "Peticiones de Backend", "HTTPS (API)")
+Rel(portal_candidato, api_gateway, "Peticiones de Aplicación", "HTTPS (API)")
+Rel_Back(api_gateway, api_central, "Rutea y balancea peticiones", "HTTPS (Interno)")
+
+' Contenedores internos (Lógica y Datos)
+Rel(api_central, db, "Lee y escribe datos transaccionales", "JDBC")
+Rel(api_central, storage, "Lee y escribe documentos", "API/Filesystem")
+Rel(api_central, worker_service, "Publica Tareas Asíncronas (Notificaciones, Sincronización)")
+
+' Contenedores a Sistemas Externos
+Rel(worker_service, email_system, "Envía correos de notificación", "SMTP")
+Rel(api_central, job_board, "Sincroniza y publica vacantes", "API/REST")
+
+@enduml

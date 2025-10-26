@@ -1,0 +1,37 @@
+@startuml
+left to right direction
+
+' Definición de Actores
+actor "Reclutador" as R
+actor "Entrevistador/Manager" as E
+actor "Candidato" as C
+
+' Definición del Subsistema
+rectangle "Sistema de Gestión del Pipeline de Selección" {
+  usecase "Mover Candidato entre Etapas" as UC10
+  usecase "Registrar Evaluación o Feedback" as UC11
+  usecase "Agendar Entrevistas" as UC12
+  usecase "Notificar Cambios al Candidato" as UC13
+
+  ' Relaciones de Inclusión (<<include>>)
+  ' La notificación es un paso automático y obligatorio después de ciertas acciones clave.
+  UC10 .d.> UC13 : <<include>>
+  UC12 .d.> UC13 : <<include>>
+
+  ' Relaciones de Asociación entre Actores y Casos de Uso
+
+  ' Reclutador: Control total sobre el pipeline y las herramientas de comunicación
+  R --> UC10
+  R --> UC11
+  R --> UC12
+  R --> UC13
+
+  ' Entrevistador/Manager: Solo participa en las tareas de evaluación y quizás en la agenda
+  E --> UC11
+  E --> UC12
+
+  ' Candidato: Es el receptor de las notificaciones
+  C <.. UC13 : recibe
+}
+
+@enduml

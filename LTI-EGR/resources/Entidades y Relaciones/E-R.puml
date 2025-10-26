@@ -1,0 +1,136 @@
+@startuml E_R_ATS_Extendido
+hide circle
+
+' 1. Entidades Principales
+entity Vacante {
+  * ID_Vacante (PK)
+  --
+  Título
+  Responsable (FK: Usuario)
+  Fecha_Cierre
+  Estado
+}
+
+entity Candidato {
+  * ID_Candidato (PK)
+  --
+  Nombre_Completo
+  Email
+  Origen
+  Estado_Base
+}
+
+entity Postulacion {
+  * ID_Postulacion (PK)
+  --
+  * ID_Candidato (FK)
+  * ID_Vacante (FK)
+  ID_Etapa_Actual (FK: Etapa)
+  Fecha_Aplicacion
+  Score_Calculado
+  Estado_Postulacion
+}
+
+' 2. Entidades de Soporte
+entity Usuario {
+  * ID_Usuario (PK)
+  --
+  Nombre
+  Rol (Reclutador, Admin)
+}
+
+entity Etapa {
+  * ID_Etapa (PK)
+  --
+  Nombre (Ej. "Oferta")
+  Orden
+}
+
+entity Comentario {
+  * ID_Comentario (PK)
+  --
+  * ID_Postulacion (FK)
+  * ID_Usuario (FK)
+  Contenido
+  Calificación (Opcional)
+}
+
+entity Archivo_Adjunto {
+  * ID_Archivo (PK)
+  --
+  * ID_Candidato (FK)
+  Nombre_Archivo
+  URL_Almacenamiento
+}
+
+' 3. Entidades Adicionales Clave
+
+entity Plantilla_Vacante {
+  * ID_Plantilla (PK)
+  --
+  Nombre
+  Contenido_Base
+  ID_Etapas_Default (Lista FK: Etapa)
+}
+
+entity Interaccion {
+  * ID_Interaccion (PK)
+  --
+  * ID_Postulacion (FK)
+  * ID_Usuario (FK)
+  Tipo (Email, Llamada)
+  Fecha_Interaccion
+  Contenido
+}
+
+entity Habilidad {
+  * ID_Habilidad (PK)
+  --
+  Nombre
+  Categoría
+}
+
+' 4. Tablas de Unión N:M
+
+entity Vacante_Habilidad {
+  * ID_Vacante (FK)
+  * ID_Habilidad (FK)
+  --
+  Nivel_Requerido
+}
+
+entity Candidato_Habilidad {
+  * ID_Candidato (FK)
+  * ID_Habilidad (FK)
+  --
+  Nivel_Candidato
+}
+
+
+' 5. Relaciones
+
+' Candidato <-> Vacante (resuelto por Postulación)
+Candidato "1" -- "N" Postulacion
+Vacante "1" -- "N" Postulacion
+
+' Flujo de Selección
+Postulacion "N" -- "1" Etapa : "está en"
+Postulacion "1" -- "N" Comentario : "genera"
+Postulacion "1" -- "N" Interaccion : "registra"
+
+' Soporte
+Vacante "N" -- "1" Usuario : "tiene Responsable"
+Candidato "1" -- "N" Archivo_Adjunto : "sube"
+Comentario "N" -- "1" Usuario : "creado por"
+Interaccion "N" -- "1" Usuario : "realizada por"
+
+' Nuevas Relaciones
+Plantilla_Vacante "1" -- "N" Vacante : "crea"
+
+' Relaciones N:M de Habilidad
+Vacante "1" -- "N" Vacante_Habilidad : "requiere"
+Habilidad "1" -- "N" Vacante_Habilidad
+Candidato "1" -- "N" Candidato_Habilidad : "posee"
+Habilidad "1" -- "N" Candidato_Habilidad
+
+@enduml

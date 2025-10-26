@@ -1,0 +1,54 @@
+@startuml C4_Code
+' Se usa C4_Component.puml según tu solicitud. 
+' Nota: Para Nivel 4 (Code) el macro correcto es C4_Code.puml.
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Diagrama C4: Código del Módulo de Gestión de Postulaciones (LTI)
+
+' Definición de clases dentro del Módulo de Postulaciones (API Central)
+
+class ApplicationService {
+    ' Dependencias (Inyecciones)
+    - applicationRepository: ApplicationRepository
+    - commentRepository: CommentRepository
+    - notificationService: NotificationService ' Dependencia externa del Worker Service
+    - habilidadesService: HabilidadesService ' Dependencia de otro componente
+    
+    ' Métodos principales (Lógica de negocio)
+    + processApplication(request): Application
+    + advanceStage(applicationId, newStageId): void
+    + addCommentAndFeedback(applicationId, userId, content): Comment
+    + calculateAffinityScore(applicationId): double
+}
+
+class ApplicationController {
+    - applicationService: ApplicationService
+    + handleAdvanceStage(request): ResponseEntity
+    + handleAddComment(request): ResponseEntity
+}
+
+class ApplicationRepository {
+    + findById(id): Application
+    + save(application): Application
+    + findByStage(stageId): List<Application>
+}
+
+class CommentRepository {
+    + save(comment): Comment
+    + findByApplicationId(appId): List<Comment>
+}
+
+class AffinityScoreCalculator {
+    - vacanteHabilidadRepo: VacanteHabilidadRepository
+    - candidatoHabilidadRepo: CandidatoHabilidadRepository
+    + calculate(candidateId, vacanteId): double
+}
+
+' Relaciones de Invocación (Flujo de Dependencia)
+ApplicationController --> ApplicationService : llama a métodos de gestión
+ApplicationService --> ApplicationRepository : persiste y consulta Postulaciones
+ApplicationService --> CommentRepository : persiste Comentarios/Feedback
+ApplicationService --> AffinityScoreCalculator : utiliza para la afinidad
+ApplicationService --> NotificationService : notifica cambios de estado
+
+@enduml

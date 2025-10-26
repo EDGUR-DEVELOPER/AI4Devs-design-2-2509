@@ -1,0 +1,34 @@
+@startuml Context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+' Título del Diagrama
+title Diagrama C4: Contexto del Sistema "LTI"
+
+' Definición de los Personas (Usuarios)
+Person(reclutador, "Reclutador", "Equipo de Talento (TA) / RRHH que gestiona el proceso de selección.")
+Person(candidato, "Candidato", "Aspirante a una vacante que aplica y sigue el proceso.")
+Person(manager, "Entrevistador/Manager", "Hiring Manager o Entrevistador que evalúa a los candidatos.")
+
+' Definición de Sistemas Externos
+System(email_system, "Sistema de Correo Electrónico", "Servidor SMTP para envío y recepción de correos transaccionales.")
+System(job_board, "Portal de Empleo", "Plataformas externas de publicación de vacantes (e.g., LinkedIn, Indeed).")
+System(erp_system, "Sistema de Nómina/RRHH (ERP)", "Sistema de gestión de empleados para la incorporación (Onboarding) y seguimiento.")
+
+' Definición del Sistema Principal
+System_Boundary(c1, "Sistema LTI - Plataforma de Gestión de Procesos de Selección") {
+    System(lti_system, "LTI", "Applicant Tracking System (ATS) para optimizar el ciclo de contratación.")
+}
+
+' Relaciones
+' Usuarios al Sistema LTI
+Rel(reclutador, lti_system, "Gestiona vacantes, filtra candidatos y programa entrevistas", "HTTPS/Web")
+Rel(candidato, lti_system, "Aplica a vacantes, sube documentos y sigue su estado", "HTTPS/Web")
+Rel(manager, lti_system, "Evalúa candidatos, revisa perfiles y agenda reuniones", "HTTPS/Web")
+
+' Sistema LTI a Sistemas Externos
+Rel(lti_system, email_system, "Envía notificaciones, confirmaciones e invitaciones", "SMTP")
+Rel(lti_system, job_board, "Publica y sincroniza la información de las vacantes", "API/Integración")
+Rel(lti_system, erp_system, "Envía datos del candidato contratado para Onboarding", "API/REST")
+Rel(email_system, candidato, "Envía correos de notificación", "Correo")
+
+@enduml

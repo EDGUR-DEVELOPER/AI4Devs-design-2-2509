@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+
+' Definición de Actores
+actor "Reclutador" as R
+
+' Definición del Subsistema
+rectangle "Sistema de Gestión de Vacantes" {
+  usecase "Crear Vacante" as UC1
+  usecase "Publicar Vacante" as UC2
+  usecase "Editar/Cerrar Vacante" as UC3
+  usecase "Duplicar Vacante" as UC4
+
+  ' Relaciones de Inclusión (<<include>>) para compartir funcionalidad obligatoria
+
+  ' La Publicación de una Vacante a menudo requiere que la Vacante exista primero,
+  ' y que se hayan definido los detalles mínimos (Crear Vacante).
+  ' Sin embargo, para simplificar el diagrama y evitar una dependencia circular
+  ' o una inclusión forzada (ya que Publicar asume que la vacante ya fue creada),
+  ' nos enfocaremos en las relaciones de Extensión.
+
+  ' Relaciones de Extensión (<<extend>>)
+  ' La duplicación puede considerarse una extensión de la creación, ya que
+  ' es una forma especializada de empezar a "crear" una vacante.
+  UC1 <.d. UC4 : <<extend>>
+
+  ' Relaciones entre Actor y Casos de Uso
+  R --> UC1
+  R --> UC2
+  R --> UC3
+  R --> UC4
+}
+
+@enduml

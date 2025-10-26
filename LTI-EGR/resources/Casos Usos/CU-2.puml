@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+
+' Definición de Actores
+actor "Reclutador" as R
+actor "Candidato" as C
+
+' Definición del Subsistema
+rectangle "Sistema de Gestión de Candidatos" {
+  usecase "Registrar Candidato" as UC5
+  usecase "Adjuntar CV / Información" as UC6
+  usecase "Actualizar Perfil del Candidato" as UC7
+  usecase "Buscar / Filtrar Candidatos" as UC8
+  usecase "Eliminar o Archivar Candidato" as UC9
+
+  ' Relaciones de Inclusión (<<include>>)
+  ' Adjuntar información complementaria es un paso esencial e implícito en el registro inicial.
+  UC5 .d.> UC6 : <<include>>
+
+  ' Relaciones de Asociación entre Actores y Casos de Uso
+
+  ' El Reclutador puede realizar todas las acciones
+  R --> UC5
+  R --> UC6
+  R --> UC7
+  R --> UC8
+  R --> UC9
+
+  ' El Candidato solo interactúa con el sistema para su propio registro y actualización
+  C --> UC5
+  C --> UC7
+}
+
+@enduml

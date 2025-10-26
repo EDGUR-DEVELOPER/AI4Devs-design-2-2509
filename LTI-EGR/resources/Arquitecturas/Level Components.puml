@@ -1,0 +1,48 @@
+@startuml Components
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+' Título del Diagrama
+title Diagrama C4: Componentes del API Central (Backend) del Sistema "LTI"
+
+' Contexto de Contenedores Externos
+Container_Ext(app_web, "Aplicación Web (SPA)", "React & Spring Boot", "Interfaz del Reclutador y Manager.")
+Container_Ext(portal_candidato, "Portal del Candidato", "React", "Interfaz pública para aplicaciones.")
+Container_Ext(worker_service, "Procesador de Tareas Asíncronas", "Workers/Mecanismo de Eventos", "Envío de correos y tareas pesadas.")
+ContainerDb_Ext(db, "Base de Datos LTI", "PostgreSQL", "Datos transaccionales.")
+ContainerDb_Ext(storage, "Almacén de Documentos", "Disco Local/S3-Compatible", "CVs y archivos adjuntos.")
+
+
+' Contenedor Principal a Descomponer
+Container(api_central, "API Central (Backend)", "Java Spring Boot (Microservicio)") {
+    
+    Component(vacantes_module, "Módulo de Gestión de Vacantes", "Spring Bean/Service", "Crea, edita y publica Vacantes y Plantillas.")
+    Component(candidato_module, "Módulo de Perfiles y Candidatos", "Spring Bean/Service", "Gestiona perfiles, Origen y Archivos Adjuntos.")
+    Component(postulacion_module, "Módulo de Gestión de Postulaciones", "Spring Bean/Service", "Motor del proceso: maneja Postulaciones, Etapas, Comentarios e Interacciones.")
+    Component(habilidades_module, "Módulo de Búsqueda y Habilidades", "Spring Bean/Service", "Calcula Score de Afinidad, gestiona Habilidades y filtrado avanzado.")
+    Component(auth_service, "Servicio de Autenticación/Usuarios", "Spring Bean/Service", "Autentica Usuarios y verifica Roles internos.")
+    Component(notification_service, "Servicio de Notificaciones y Eventos", "Spring Bean/Service", "Genera mensajes y eventos de negocio (ej. cambio de estado).")
+    Component(persistence_module, "Módulo de Persistencia", "Spring Data JPA Repositories", "Abstracción para acceso a datos.")
+    
+}
+
+' Relaciones con el API Central
+
+' Desde Contenedores Externos
+Rel(app_web, api_central, "Accede a toda la funcionalidad de gestión", "API REST/JSON")
+Rel(portal_candidato, api_central, "Accede a funcionalidades de Postulación y Candidato", "API REST/JSON")
+
+' Flujo Interno (Lógica de Negocio)
+Rel(vacantes_module, habilidades_module, "Consulta y asocia Habilidades a Vacantes")
+Rel(postulacion_module, candidato_module, "Une Candidato con Vacante (Postulación)")
+Rel(postulacion_module, habilidades_module, "Solicita el Score_Calculado para la Postulación")
+Rel(vacantes_module, persistence_module, "Persiste Vacantes")
+Rel(candidato_module, persistence_module, "Persiste Candidatos y Archivos Adjuntos")
+Rel(postulacion_module, persistence_module, "Persiste Postulaciones, Comentarios, Interacciones")
+Rel(auth_service, persistence_module, "Persiste y lee datos de Usuario y Rol")
+
+' Flujo Saliente
+Rel(notification_service, worker_service, "Envía Tareas Asíncronas (Notificaciones, Correos)", "Mensajería/Queue")
+Rel(persistence_module, db, "Acceso a datos transaccionales (PostgreSQL)", "JDBC")
+Rel(persistence_module, storage, "Acceso a archivos adjuntos (CVs)", "API/Filesystem")
+
+@enduml
